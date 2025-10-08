@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محول CSV إلى XML لبرنامج إليستريتور</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            color: #1d1d1f;
+            padding: 60px 40px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: #6e6e73;
+            font-weight: 400;
+        }
+
+        .content {
+            padding: 60px 40px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #1d1d1f;
+            margin-bottom: 25px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .info-box {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-box h3 {
+            color: #1d1d1f;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-box ol {
+            margin-left: 20px;
+            color: #6e6e73;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .info-box li {
+            margin-bottom: 10px;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .file-upload {
+            border: 2px dashed #d2d2d7;
+            border-radius: 16px;
+            padding: 50px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .file-upload:hover {
+            border-color: #0071e3;
+            background: #f5f5f7;
+        }
+
+        .file-upload.dragover {
+            border-color: #0071e3;
+            background: #e8f4ff;
+        }
+
+        .file-upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: #0071e3;
+        }
+
+        .file-upload-text {
+            color: #1d1d1f;
+        }
+
+        .file-upload-text strong {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 250px;
+            padding: 20px;
+            border: 1px solid #d2d2d7;
+            border-radius: 12px;
+            font-family: 'IBM Plex Sans Arabic', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #0071e3;
+            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.1);
+            background: white;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 980px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            letter-spacing: -0.01em;
+        }
+
+        .btn-primary {
+            background: #0071e3;
+            color: white;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            background: #0077ed;
+            transform: scale(1.02);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #f5f5f7;
+            color: #1d1d1f;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8ed;
+        }
+
+        .btn-success {
+            background: #34c759;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #30b350;
+            transform: scale(1.02);
+        }
+
+        .output-container {
+            margin-top: 40px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #6e6e73;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            color: #0071e3;
+            font-weight: 700;
+        }
+
+        .error {
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .success {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            color: #15803d;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: #6e6e73;
+            font-size: 0.95em;
+        }
+
+        .preview-section {
+            margin-top: 30px;
+            padding: 30px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .preview-title {
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .preview-item {
+            padding: 15px 20px;
+            margin: 12px 0;
+            background: #fafafa;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .preview-item:hover {
+            background: #f5f5f7;
+        }
+
+        .preview-item strong {
+            color: #0071e3;
+            font-size: 1.05em;
+            font-weight: 600;
+        }
+
+        .variable-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            margin: 20px 0;
+            padding: 8px 12px;
+            background: #f5f5f7;
+            border-radius: 980px;
+        }
+
+        .variable-type label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #1d1d1f;
+            padding: 8px 16px;
+            border-radius: 980px;
+            transition: all 0.2s;
+        }
+
+        .variable-type label:hover {
+            background: white;
+        }
+
+        input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #0071e3;
+        }
+
+        .tip {
+            background: #fff9e6;
+            border-left: 3px solid #ffb020;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            color: #8b6914;
+            font-weight: 400;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .content {
+                padding: 40px 20px;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+
+            .card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-palette"></i> محول CSV إلى XML</h1>
+            <p>لبرنامج Adobe Illustrator</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <h3><i class="fas fa-book"></i> دليل البدء السريع</h3>
+                <ol>
+                    <li>قم برفع ملف CSV أو الصق البيانات (العمود الأول = اسم مجموعة البيانات)</li>
+                    <li>اختر نوع المتغير (محتوى نصي أو رؤية)</li>
+                    <li>قم بالتحويل وتنزيل ملف XML</li>
+                    <li>في إليستريتور: <strong>نافذة ← متغيرات ← استيراد</strong></li>
+                    <li>اربط المتغيرات بالكائنات واستخدم مجموعات البيانات للتصدير الدفعي</li>
+                </ol>
+            </div>
+
+            <div class="grid-layout">
+                <div class="card">
+                    <h2 class="section-title"><i class="fas fa-folder-open"></i> رفع الملف</h2>
+                    <div class="file-upload" id="fileUpload">
+                        <div class="file-upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="file-upload-text">
+                            <strong>اسحب ملف CSV هنا</strong><br>
+                            <span style="color: #6e6e73;">أو انقر للتصفح</span>
+                        </div>
+                        <input type="file" id="fileInput" accept=".csv,.txt">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title"><i class="fas fa-edit"></i> أو الصق البيانات</h2>
+                    <textarea id="csvInput" placeholder="الصق بيانات CSV هنا...&#10;مثال:&#10;الاسم,المسمى,الشركة&#10;تصميم1,مدير,شركة ABC&#10;تصميم2,مدير تنفيذي,شركة XYZ"></textarea>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-cog"></i> إعدادات المتغيرات</h2>
+                <div class="card">
+                    <div class="variable-type">
+                        <label>
+                            <input type="radio" name="varType" value="textcontent" checked>
+                            <span><i class="fas fa-font"></i> محتوى نصي</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="varType" value="visibility">
+                            <span><i class="fas fa-eye"></i> رؤية</span>
+                        </label>
+                    </div>
+                    <div class="tip">
+                        <i class="fas fa-lightbulb"></i>
+                        <strong>نصيحة:</strong> استخدم المحتوى النصي للمتغيرات النصية، والرؤية لإظهار/إخفاء الطبقات
+                    </div>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn-primary" onclick="convertToXML()">
+                    <i class="fas fa-sync-alt"></i> تحويل إلى XML
+                </button>
+                <button class="btn-secondary" onclick="clearAll()">
+                    <i class="fas fa-redo"></i> إعادة تعيين
+                </button>
+            </div>
+
+            <div class="output-container" id="outputContainer" style="display: none;">
+                <h2 class="section-title"><i class="fas fa-file-code"></i> مخرجات XML</h2>
+                <div class="stats" id="stats"></div>
+                
+                <div class="preview-section" id="preview"></div>
+                
+                <textarea id="xmlOutput" readonly></textarea>
+                <div class="buttons" style="margin-top: 20px;">
+                    <button class="btn-success" onclick="downloadXML()">
+                        <i class="fas fa-download"></i> تنزيل XML
+                    </button>
+                    <button class="btn-secondary" onclick="copyToClipboard()">
+                        <i class="fas fa-copy"></i> نسخ إلى الحافظة
+                    </button>
+                </div>
+            </div>
+
+            <div id="message"></div>
+        </div>
+
+        <div class="footer">
+            <p><i class="fas fa-lock"></i> تتم معالجة بياناتك محليًا في متصفحك. لا يتم رفع أي شيء إلى أي خادم.</p>
+        </div>
+    </div>
+
+    <script>
+        let parsedData = null;
+        let uploadedFileName = '';
+
+        const fileUpload = document.getElementById('fileUpload');
+        const fileInput = document.getElementById('fileInput');
+        const csvInput = document.getElementById('csvInput');
+
+        fileUpload.addEventListener('click', () => fileInput.click());
+
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.classList.add('dragover');
+        });
+
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.classList.remove('dragover');
+        });
+
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        });
+
+        function handleFile(file) {
+            const validExtensions = ['.csv', '.txt'];
+            const fileExt = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+            
+            if (!validExtensions.includes(fileExt)) {
+                showMessage('يرجى رفع ملف CSV أو TXT.', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                csvInput.value = e.target.result;
+                uploadedFileName = file.name.replace(/\.[^/.]+$/, '');
+                showMessage('تم تحميل الملف "' + file.name + '" بنجاح!', 'success');
+            };
+            reader.onerror = () => {
+                showMessage('خطأ في قراءة الملف.', 'error');
+            };
+            reader.readAsText(file);
+        }
+
+        function convertToXML() {
+            const csvText = csvInput.value.trim();
+            
+            if (!csvText) {
+                showMessage('يرجى إدخال بيانات CSV.', 'error');
+                return;
+            }
+
+            try {
+                Papa.parse(csvText, {
+                    header: true,
+                    skipEmptyLines: true,
+                    dynamicTyping: false,
+                    complete: (results) => {
+                        if (results.errors.length > 0) {
+                            showMessage('خطأ في تحليل CSV: ' + results.errors[0].message, 'error');
+                            return;
+                        }
+
+                        if (results.data.length === 0) {
+                            showMessage('لم يتم العثور على بيانات في CSV.', 'error');
+                            return;
+                        }
+
+                        parsedData = results.data;
+                        const headers = Object.keys(results.data[0]);
+                        
+                        if (headers.length === 0) {
+                            showMessage('لم يتم العثور على أعمدة في CSV.', 'error');
+                            return;
+                        }
+
+                        const varType = document.querySelector('input[name="varType"]:checked').value;
+                        const xml = generateIllustratorXML(parsedData, headers, varType);
+                        displayXML(xml, parsedData.length, headers, varType);
+                    },
+                    error: (error) => {
+                        showMessage('خطأ في تحليل CSV: ' + error.message, 'error');
+                    }
+                });
+            } catch (error) {
+                showMessage('خطأ: ' + error.message, 'error');
+            }
+        }
+
+        function generateIllustratorXML(data, headers, varType) {
+            const category = varType === 'textcontent' ? '&ns_flows;' : '&ns_vars;';
+            
+            let xml = '<?xml version="1.0" encoding="utf-8"?>\n';
+            xml += '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 20001102//EN"    "http://www.w3.org/TR/2000/CR-SVG-20001102/DTD/svg-20001102.dtd" [\n';
+            xml += '  <!ENTITY ns_graphs "http://ns.adobe.com/Graphs/1.0/">\n';
+            xml += '  <!ENTITY ns_vars "http://ns.adobe.com/Variables/1.0/">\n';
+            xml += '  <!ENTITY ns_imrep "http://ns.adobe.com/ImageReplacement/1.0/">\n';
+            xml += '  <!ENTITY ns_custom "http://ns.adobe.com/GenericCustomNamespace/1.0/">\n';
+            xml += '  <!ENTITY ns_flows "http://ns.adobe.com/Flows/1.0/">\n';
+            xml += '  <!ENTITY ns_extend "http://ns.adobe.com/Extensibility/1.0/">\n';
+            xml += ']>\n';
+            xml += '<svg>\n';
+            xml += '<variableSets  xmlns="&ns_vars;">\n';
+            xml += '  <variableSet  varSetName="binding1" locked="none">\n';
+            xml += '    <variables>\n';
+
+            headers.forEach((header) => {
+                xml += '      <variable varName="' + escapeXML(header) + '" trait="' + varType + '" category="' + category + '"></variable>\n';
+            });
+
+            xml += '    </variables>\n';
+            xml += '    <v:sampleDataSets  xmlns:v="http://ns.adobe.com/Variables/1.0/" xmlns="http://ns.adobe.com/GenericCustomNamespace/1.0/">\n';
+
+            data.forEach((row, idx) => {
+                const datasetName = row[headers[0]] || 'Dataset_' + (idx + 1);
+                xml += '      <v:sampleDataSet dataSetName="' + escapeXML(datasetName) + '">\n';
+
+                headers.forEach((header) => {
+                    const value = row[header] !== undefined && row[header] !== null ? row[header] : '';
+                    xml += '        <' + escapeXML(header) + '>\n';
+                    xml += '          <p>' + escapeXML(String(value)) + '</p>\n';
+                    xml += '        </' + escapeXML(header) + '>\n';
+                });
+
+                xml += '      </v:sampleDataSet>\n';
+            });
+
+            xml += '    </v:sampleDataSets>\n';
+            xml += '  </variableSet>\n';
+            xml += '</variableSets>\n';
+            xml += '</svg>';
+
+            return xml;
+        }
+
+        function escapeXML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&apos;');
+        }
+
+        function displayXML(xml, rowCount, headers, varType) {
+            const outputContainer = document.getElementById('outputContainer');
+            const xmlOutput = document.getElementById('xmlOutput');
+            const stats = document.getElementById('stats');
+            const preview = document.getElementById('preview');
+            
+            xmlOutput.value = xml;
+            outputContainer.style.display = 'block';
+            
+            const lines = xml.split('\n').length;
+            const size = new Blob([xml]).size;
+            
+            stats.innerHTML = '<div class="stat-card"><div class="stat-label">مجموعات البيانات</div><div class="stat-value">' + rowCount + '</div></div><div class="stat-card"><div class="stat-label">المتغيرات</div><div class="stat-value">' + headers.length + '</div></div><div class="stat-card"><div class="stat-label">حجم الملف</div><div class="stat-value">' + formatBytes(size) + '</div></div>';
+
+            let previewHTML = '<div class="preview-title">معاينة مجموعة البيانات</div>';
+            const previewCount = Math.min(parsedData.length, 5);
+            
+            parsedData.slice(0, previewCount).forEach((row, idx) => {
+                const datasetName = row[headers[0]] || 'مجموعة_بيانات_' + (idx + 1);
+                const varPreview = headers.slice(1, 4).map(h => {
+                    const val = row[h] || '';
+                    return h + ': "' + val + '"';
+                }).join(', ');
+                const moreVars = headers.length > 4 ? ' +' + (headers.length - 4) + ' المزيد' : '';
+                previewHTML += '<div class="preview-item"><strong>' + datasetName + '</strong><br><span style="color: #6e6e73;">' + varPreview + moreVars + '</span></div>';
+            });
+            
+            if (parsedData.length > 5) {
+                previewHTML += '<div style="text-align: center; color: #6e6e73; margin-top: 10px;">... و ' + (parsedData.length - 5) + ' مجموعة بيانات أخرى</div>';
+            }
+            
+            preview.innerHTML = previewHTML;
+            
+            showMessage('تم إنشاء XML لإليستريتور بنجاح!', 'success');
+            outputContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return bytes + ' بايت';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' ك.بايت';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' م.بايت';
+        }
+
+        function downloadXML() {
+            const xml = document.getElementById('xmlOutput').value;
+            const blob = new Blob([xml], { type: 'application/xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            
+            let filename;
+            if (uploadedFileName) {
+                filename = uploadedFileName + '.xml';
+            } else {
+                const timestamp = new Date().toISOString().slice(0,19).replace(/:/g,'-');
+                filename = 'illustrator-variables-' + timestamp + '.xml';
+            }
+            a.download = filename;
+            
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showMessage('تم تنزيل ملف XML بنجاح!', 'success');
+        }
+
+        function copyToClipboard() {
+            const xmlOutput = document.getElementById('xmlOutput');
+            xmlOutput.select();
+            document.execCommand('copy');
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(xmlOutput.value);
+            }
+            
+            showMessage('تم نسخ XML إلى الحافظة!', 'success');
+        }
+
+        function clearAll() {
+            csvInput.value = '';
+            document.getElementById('xmlOutput').value = '';
+            document.getElementById('outputContainer').style.display = 'none';
+            fileInput.value = '';
+            parsedData = null;
+            uploadedFileName = '';
+            document.getElementById('message').style.display = 'none';
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = type;
+            messageDiv.textContent = text;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
